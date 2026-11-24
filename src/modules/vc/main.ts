@@ -11,7 +11,7 @@ export default class VC extends Module<"guild"> {
   constructor(bot: ExtendedClient) {
     super(bot);
 
-    this.version = "1.3";
+    this.version = "1.4";
     this.path = "modules/vc";
     this.db = true;
     this.serviceEnabled = true;

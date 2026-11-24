@@ -58,7 +58,8 @@ export default abstract class Module<ModuleT extends "user" | "guild"> {
           {
             updateOne: {
               filter: { guildID: guild.id },
-              update: { $set: this.moduleData },
+              // moduleData field initializers capture the base "0.0" version before subclass constructors set it
+              update: { $set: { ...(this.moduleData as object), version: this.version } },
               upsert: true,
             },
           },
@@ -90,7 +91,7 @@ export default abstract class Module<ModuleT extends "user" | "guild"> {
           {
             updateOne: {
               filter: { userID: user.id },
-              update: { $set: this.moduleData },
+              update: { $set: { ...(this.moduleData as object), version: this.version } },
               upsert: true,
             },
           },

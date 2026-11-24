@@ -139,16 +139,22 @@ export default class Checks {
         case "0.0":
         case "1.0":
         case "1.1":
-        case "1.2": {
-          //Migrates from 1.0 to 1.3
+        case "1.2":
+        case "1.3": {
+          //Migrates from 1.0 to 1.4
           // Removes defaultName.category and defaultName.channel is array type
           if (guildData.version === newVersion) continue;
+
+          // Records may already hold the array shape (or a nested one from a past bad migration)
+          const channel: unknown = guildData.defaultName?.channel;
 
           const newDataStruct: VCModuleData = {
             ...guildData,
             version: newVersion,
             defaultName: {
-              channel: [guildData.defaultName.channel as unknown as string || "{user}'s Private Channel"]
+              channel: Array.isArray(channel)
+                ? (channel.flat(Infinity) as string[])
+                : [channel as string || "{user}'s Private Channel"]
             }
           };
 
