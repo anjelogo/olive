@@ -40,6 +40,10 @@ export default [
     description: "Grants the ability to edit/set private voice channel categories",
     default: false
   }, {
+    name: "vc.edit.defaultnames",
+    description: "Grants the ability to edit the default private voice channel names",
+    default: false
+  }, {
     name: "vc.web.*",
     description: "Grants access to all Private VC web components",
     default: false
