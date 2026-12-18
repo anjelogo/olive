@@ -121,7 +121,7 @@ export const updateHandler = async (bot: ExtendedClient, component: ComponentInt
   if (!["0", member.id].includes(authorID)) return;
 
   try {
-    await component.deferUpdate();
+    if (!command.skipDeferUpdate?.(component)) await component.deferUpdate();
     if (command.update) await command.update(component);
   } catch (e) {
     const embed: Embed = {

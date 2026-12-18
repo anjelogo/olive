@@ -28,6 +28,8 @@ export default abstract class Command {
   public guildSpecific?: string[];
   public abstract execute: (interaction: CommandInteraction) => Promise<InitialMessagedInteractionResponse<CommandInteraction | ComponentInteraction> | FollowupMessageInteractionResponse<CommandInteraction | ComponentInteraction> | InteractionCallbackResponse<AnyInteractionChannel | Uncached> | undefined | void> | undefined;
   public update?: (component: ComponentInteraction) => Promise<FollowupMessageInteractionResponse<CommandInteraction | ComponentInteraction> | Message | undefined | void> | undefined;
+  // modals have to be the first response, so these components can't get deferred
+  public skipDeferUpdate?: (component: ComponentInteraction) => boolean;
   public modalSubmit?: (modal: ModalSubmitInteraction) => Promise<FollowupMessageInteractionResponse<CommandInteraction | ComponentInteraction> | Message | undefined | void> | undefined;
   public autocomplete?: (interaction: AutocompleteInteraction) => Promise<Promise<InteractionCallbackResponse<AnyInteractionChannel | Uncached>> | void>;
   public integrationTypes?: Array<ApplicationIntegrationTypes>;
