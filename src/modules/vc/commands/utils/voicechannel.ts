@@ -406,6 +406,8 @@ export default class Voicechannel extends Command {
                 member.id,
                 data.defaultName.channel,
               ),
+              // {user} renders as a mention, don't actually ping anyone
+              allowedMentions: { users: false },
               flags: Constants.MessageFlags.IS_COMPONENTS_V2,
             });
           }
@@ -745,15 +747,17 @@ export default class Voicechannel extends Command {
           {
             type: Constants.ComponentTypes.TEXT_DISPLAY,
             content:
-              "A random name from this list is used when someone creates a private channel. `{user}` gets replaced with their username.",
+              "A random name from this list is used when someone creates a private channel.",
           },
           {
             type: Constants.ComponentTypes.TEXT_DISPLAY,
-            content: names.map((n, i) => `${i + 1}. \`${n}\``).join("\n"),
+            content: names
+              .map((n) => `- ${n.replace(/\{user\}/g, `<@${memberID}>`)}`)
+              .join("\n"),
           },
-          ...rows,
         ],
       },
+      ...rows,
     ];
   };
 
@@ -768,20 +772,19 @@ export default class Voicechannel extends Command {
       customID: `voicechannel_${component.user.id}_defaultnamessubmit${index === undefined ? "" : `_${index}`}`,
       components: [
         {
-          type: Constants.ComponentTypes.ACTION_ROW,
-          components: [
-            {
-              type: Constants.ComponentTypes.TEXT_INPUT,
-              customID: `voicechannel_${component.user.id}_defaultname`,
-              style: Constants.TextInputStyles.SHORT,
-              label: "Channel Name",
-              placeholder: "{user}'s channel",
-              value: current,
-              maxLength: 100,
-              minLength: 1,
-              required: true,
-            },
-          ],
+          type: Constants.ComponentTypes.LABEL,
+          label: "Channel Name",
+          description: "{user} gets replaced with the channel owner's username",
+          component: {
+            type: Constants.ComponentTypes.TEXT_INPUT,
+            customID: `voicechannel_${component.user.id}_defaultname`,
+            style: Constants.TextInputStyles.SHORT,
+            placeholder: "{user}'s channel",
+            value: current,
+            maxLength: 100,
+            minLength: 1,
+            required: true,
+          },
         },
       ],
     });
@@ -843,6 +846,7 @@ export default class Voicechannel extends Command {
 
         await component.editOriginal({
           components: this.defaultNamesPanel(component.user.id, names, view),
+          allowedMentions: { users: false },
         });
         break;
       }
@@ -881,6 +885,7 @@ export default class Voicechannel extends Command {
 
         await component.editOriginal({
           components: this.defaultNamesPanel(component.user.id, remaining),
+          allowedMentions: { users: false },
         });
         break;
       }
@@ -1013,6 +1018,7 @@ export default class Voicechannel extends Command {
 
         await modal.editOriginal({
           components: this.defaultNamesPanel(modal.user.id, names),
+          allowedMentions: { users: false },
         });
         return;
       }
